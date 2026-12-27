@@ -21,3 +21,13 @@ jobs:
         run: bandit app.py scanner.py
       - name: SCA
         run: pip-audit -r requirements.txt
+            - name: Build image
+        run: docker build --pull -t url-scanner:ci .
+
+      - name: Scan image
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: url-scanner:ci
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
