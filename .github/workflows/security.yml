@@ -1,5 +1,8 @@
 name: security
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
 
 permissions:
   contents: read
@@ -8,26 +11,32 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt bandit pip-audit
-      - name: Tests
-        run: python -m pytest -q
-      - name: SAST
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt bandit pip-audit
+
+      - name: Run tests
+        run: pytest
+
+      - name: Scan code (SAST)
         run: bandit app.py scanner.py
-      - name: SCA
-        run: pip-audit -r requirements.txt
-            - name: Build image
+
+      - name: Scan dependencies (SCA)
+        run: |
+          pip-audit -r requirements.txt
+          pip-audit -r requirements-prod.txt
+
+      - name: Build image
         run: docker build --pull -t url-scanner:ci .
 
       - name: Scan image
-        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
-        with:
-          image: url-scanner:ci
-          severity-cutoff: high
-          only-fixed: true
-          output-format: table
+        uses:
