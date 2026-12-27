@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL Security Scanner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>URL Security Scanner</h1>
+  <p>Scan only sites you own or have permission to test.</p>
+  <form method="post">
+    <input name="url" value="{{ url }}" placeholder="https://example.com" required maxlength="2000">
+    <button>Scan</button>
+  </form>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if findings is not none %}
+    <h2>Result (HTTP {{ status }})</h2>
+    {% if findings %}
+      <table>
+        <tr><th>Severity</th><th>Finding</th><th>How to fix</th></tr>
+        {% for f in findings %}
+          <tr><td class="{{ f.severity }}">{{ f.severity }}</td><td>{{ f.title }}</td><td>{{ f.fix }}</td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>No issues found by these checks. This does not prove the site is secure.</p>
+    {% endif %}
+    {% if status >= 300 and status < 400 %}<p>This is a redirect to: {{ context_location or location }}. Scan that address too.</p>{% endif %}
+    
+  {% endif %}
+</body>
+</html>

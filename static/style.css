@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; }
+input { width: 70%; padding: 8px; }
+button { padding: 8px 16px; }
+table { border-collapse: collapse; width: 100%; }
+td, th { border: 1px solid #ccc; padding: 8px; text-align: left; }
+.High { color: #b00020; font-weight: bold; }
+.Medium { color: #b35c00; font-weight: bold; }
+.error { color: #b00020; }
